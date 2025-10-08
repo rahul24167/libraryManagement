@@ -16,6 +16,7 @@ model User {
   isGroup   Boolean
   groupId   Int?
   userBooks UserBook[]
+  userGroups Group[] 
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 }
