@@ -6,6 +6,7 @@ module.exports = (sequelize, DataTypes) => {
   penalty: { type: DataTypes.FLOAT, defaultValue: 0 },
   days: { type: DataTypes.INTEGER },
   isIndividual: { type: DataTypes.BOOLEAN, defaultValue: true },
+  returned: { type: DataTypes.BOOLEAN, defaultValue: false },
   }, {
     timestamps: true,
   });

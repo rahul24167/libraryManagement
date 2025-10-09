@@ -1,15 +1,36 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { books } from "@/lib/store"
+import { useEffect, useState } from "react"
 import { BookCard } from "@/components/book-card"
 import type { Book } from "@/lib/store"
 import { Navbar } from "@/components/navbar"
 
 export default function HomePage() {
   const router = useRouter()
-  const [selectedBook, setSelectedBook] = useState<Book | null>(null)
+  const [books, setBooks]= useState<Book[]>();
+  useEffect(()=>{
+    const fetchBooks=async()=>{
+      try{
+        const response =await fetch("http://localhost:5000/api/getBooks", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "authorization": `Bearer ${localStorage.getItem("authToken")}`
+        },
+        })
+        if(response.status==200){
+          const data = await response.json();
+          setBooks(data)
+        }
+      }catch(error){
+        alert("Something went wrong in getting books, please try again.");
+      }
+
+    }
+    fetchBooks()
+
+  },[])
 
   const handleBookClick = (book: Book) => {
     router.push(`/books/${book.id}`)
@@ -27,9 +48,10 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {books.map((book) => (
+          {books!=undefined &&books.length>0 && books.map((book) => (
             <BookCard key={book.id} book={book} onClick={() => handleBookClick(book)} />
           ))}
+          
         </div>
       </main>
     </>

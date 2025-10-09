@@ -14,9 +14,11 @@ import { useEffect, useState } from "react"
 import Image from "next/image"
 
 export default function LoginPage() {
-  const { user, login } = useAuth()
+  const { user, signUp, login, } = useAuth()
   const router = useRouter()
-  const [name, setName] = useState("")
+  const [name,setName]=useState("");
+  const [age,setAge]=useState(0)
+  const [password, setPassword] = useState("")
   const [email, setEmail] = useState("")
 
   useEffect(() => {
@@ -25,13 +27,13 @@ export default function LoginPage() {
 
   const onSignIn = (e: React.FormEvent) => {
     e.preventDefault()
-    login(name, email, "user")
+    login(email, password,)
     router.replace("/")
   }
 
   const onSignUp = (e: React.FormEvent) => {
     e.preventDefault()
-    login(name, email, "user")
+    signUp(name,age, email, password)
     router.replace("/")
   }
 
@@ -55,9 +57,6 @@ export default function LoginPage() {
           <div className="absolute inset-0 bg-background/50" />
         </div>
       <Navbar />
-      <section className="relative">
-        {/* Background image */}
-        
 
         <main className="container mx-auto px-4 py-12">
           <div className="flex min-h-[70vh] items-start justify-center md:items-center ">
@@ -76,15 +75,6 @@ export default function LoginPage() {
                     <TabsContent value="signin" className="mt-4">
                       <form onSubmit={onSignIn} className="space-y-4">
                         <div className="space-y-2">
-                          <Label htmlFor="signin-name">Name</Label>
-                          <Input
-                            id="signin-name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="Jane Doe"
-                          />
-                        </div>
-                        <div className="space-y-2">
                           <Label htmlFor="signin-email">Email</Label>
                           <Input
                             id="signin-email"
@@ -94,6 +84,17 @@ export default function LoginPage() {
                             placeholder="jane@example.com"
                           />
                         </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="signin-name">Password</Label>
+                          <Input
+                            id="signin-name"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="Jane Doe"
+                          />
+                        </div>
+                        
                         <Button type="submit" className="w-full">
                           Sign In
                         </Button>
@@ -111,6 +112,16 @@ export default function LoginPage() {
                             placeholder="Jane Doe"
                           />
                         </div>
+                         <div className="space-y-2">
+                          <Label htmlFor="signup-name">Name</Label>
+                          <Input
+                            id="signup-name"
+                            type="number"
+                            value={age}
+                            onChange={(e) => setAge(Number(e.target.value))}
+                            placeholder="18"
+                          />
+                        </div>
                         <div className="space-y-2">
                           <Label htmlFor="signup-email">Email</Label>
                           <Input
@@ -119,6 +130,16 @@ export default function LoginPage() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="jane@example.com"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="signin-name">Password</Label>
+                          <Input
+                            id="signin-name"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="Jane Doe"
                           />
                         </div>
                         <Button type="submit" className="w-full">
@@ -138,7 +159,6 @@ export default function LoginPage() {
             </div>
           </div>
         </main>
-      </section>
     </div>
   )
 }

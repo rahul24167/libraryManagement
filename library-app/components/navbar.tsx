@@ -1,8 +1,8 @@
 "use client"
-
+import { useEffect, useState, } from "react"
 import { BookOpen, Users, RotateCcw } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname,useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/components/auth-provider"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -15,12 +15,62 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { groups } from "@/lib/store"
-import { useRouter } from "next/navigation"
+
 
 export function Navbar() {
   const pathname = usePathname()
-  const { user, logout } = useAuth()
+  const { user,setUser, logout } = useAuth()
   const router = useRouter()
+  const [userToken, setUserToken] = useState<string | null>(null)
+  const [userName, setUserName] = useState<string | null>(null)
+  const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+  const [userGroupName, setuserGroupName] = useState<string | null>(null)
+
+
+
+
+  useEffect(()=>{
+    const token = localStorage.getItem("authToken")
+    const name = localStorage.getItem("userName")
+    const id=localStorage.getItem("userId")
+
+    setUserToken(token)
+    setUserName(name)
+      const getUser =async ()=>{
+        const response =await fetch("http://localhost:5000/api/getUser",{
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem('authToken')}`,
+          }}
+        )
+        if(response.status==200){
+          const data = await response.json();
+          console.log(data.user)
+
+        }
+  
+      }
+      const getUserGroup =async ()=>{
+     
+        const response =await fetch("http://localhost:5000/api/getGroupName",{
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem('authToken')}`,
+          }}
+        )
+        if(response.status==200){
+          const data = await response.json();
+          console.log(data.user)
+
+        }
+  
+      }
+      getUser()
+    },[])
+
 
   const navItems = [
     { href: "/", label: "Books", icon: BookOpen },
@@ -30,7 +80,8 @@ export function Navbar() {
     ...(user?.role === "admin" ? [{ href: "/admin", label: "Admin", icon: BookOpen }] : []),
   ]
 
-  const userGroups = user ? groups.filter((g) => g.members.includes(user.id)) : []
+  const userGroups = user ? groups.filter((g) => g.Users.includes(user.id)) : []
+
 
   return (
     <nav className="border-b border-border bg-card sticky top-0 z-50">
@@ -65,25 +116,24 @@ export function Navbar() {
 
           <div className="ml-auto" />
 
-          {user && (
+          {userToken && (
             <DropdownMenu>
               <DropdownMenuTrigger className="outline-none">
                 <div className="flex items-center gap-3">
                   <div className="text-right hidden sm:block">
-                    <div className="text-sm font-medium leading-none">{user.name}</div>
-                    <div className="text-xs text-muted-foreground">{user.email}</div>
+                    <div className="text-sm font-medium leading-none">{userName}</div>
+                    {/* <div className="text-xs text-muted-foreground">{userEmail}</div> */}
                   </div>
                   <Avatar className="h-8 w-8">
-                    <AvatarImage src="/placeholder-user.jpg" alt={user.name} />
-                    <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+                    <AvatarFallback>{userName?.charAt(0).toUpperCase()}</AvatarFallback>
                   </Avatar>
                 </div>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-64">
                 <DropdownMenuLabel>Profile</DropdownMenuLabel>
                 <div className="px-2 pb-2">
-                  <div className="text-sm font-medium">{user.name}</div>
-                  <div className="text-xs text-muted-foreground">{user.email}</div>
+                  <div className="text-sm font-medium">{userName}</div>
+                  {/* <div className="text-xs text-muted-foreground">{userEmail}</div> */}
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="text-xs text-muted-foreground">Groups</DropdownMenuLabel>

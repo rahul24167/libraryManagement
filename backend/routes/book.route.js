@@ -55,17 +55,38 @@ router.post("/createBook", verifyToken, upload.single("image"), async (req, res)
 });
 
 // Get all books
-router.get("/getBooks", verifyToken,async (req, res) => {
+router.get("/getUserAssignedBooks", verifyToken,async (req, res) => {
   try {
-    const books = await Book.findAll();
-    res.status(200).json(books);
+    const books = await UserBook.findOne({userId:req.body.id});
+    const bookDetails=await Book.findOne({id:books.bookId});
+    res.status(200).json(bookDetails)
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to fetch books" });
   }
 });
 
+router.get("/getBook/:id", verifyToken,async (req, res) => {
+  try {
+    const { id } = req.params;
+    const book = await Book.findOne({ where: { id } });
+    res.status(200).json(book);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch books" });
+  }
+});
 
+router.get("/getBook/:id", verifyToken,async (req, res) => {
+  try {
+    const { id } = req.params;
+    const book = await Book.findOne({ where: { id } });
+    res.status(200).json(book);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch books" });
+  }
+});
 router.post("/assignUserBook", verifyToken,async (req, res) => {
   try {
     const {userId, bookId}=req.body;

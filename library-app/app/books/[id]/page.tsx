@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { Navbar } from "@/components/navbar";
@@ -18,8 +18,8 @@ import { Card } from "@/components/ui/card";
 import { Star, BookOpen, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import type { Book } from "@/lib/store"
 import {
-  books,
   comments,
   ratings,
   borrowRecords,
@@ -29,18 +29,43 @@ import {
 import { useAuth } from "@/components/auth-provider";
 
 export default function BookDetailsPage() {
-  const params = useParams<{ id: string }>();
+  const {id} = useParams<{ id: string }>();
+  const [book,setBook]=useState<Book>();
   const router = useRouter();
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const book: BookType | undefined = useMemo(
-    () => books.find((b) => b.id === params.id),
-    [params.id]
-  );
+  
+  useEffect(() => {
+    if (!id) return // Don't run if `id` is not available yet
+
+    const fetchBook = async () => {
+      try {
+        const response = await fetch(`http://localhost:5000/api/getBook/${id}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem('authToken')}`,
+          },
+        })
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch book')
+        }
+
+        const data = await response.json()
+        setBook(data) // Assuming `data` is the book object
+      } catch (err) {
+        alert("book not fetched")
+      } 
+    }
+
+    fetchBook()
+  }, [id])
+
 
   const userGroups = useMemo(
-    () => (user ? groupsStore.filter((g) => g.members.includes(user.id)) : []),
+    () => (user ? groupsStore.filter((g) => g.Users.includes(user.id)) : []),
     [user]
   );
 
@@ -84,7 +109,7 @@ export default function BookDetailsPage() {
     ? groupsStore.find((g) => g.id === selectedGroupId)
     : undefined;
   const groupIsActive = selectedGroup
-    ? selectedGroup.members.length >= 3
+    ? selectedGroup.Users.length >= 3
     : false;
   const groupActiveBorrow = selectedGroup
     ? borrowRecords.find(
@@ -115,8 +140,7 @@ export default function BookDetailsPage() {
     const bookRatings = ratings.filter((r) => r.bookId === book.id);
     const avgRating =
       bookRatings.reduce((sum, r) => sum + r.rating, 0) / bookRatings.length;
-    book.averageRating = avgRating;
-    book.totalRatings = bookRatings.length;
+    book.rating = avgRating;
 
     toast({
       title: "Rating Submitted",
@@ -145,7 +169,7 @@ export default function BookDetailsPage() {
   const handleBorrow = () => {
     if (!user) return;
 
-    if (book.availableCopies <= 0) {
+    if (book.copiesAvailable <= 0) {
       toast({
         title: "Not Available",
         description: "This book is currently out of stock.",
@@ -207,11 +231,6 @@ export default function BookDetailsPage() {
         status: "active",
       });
     }
-
-    book.availableCopies -= 1;
-    const idx = books.findIndex((b) => b.id === book.id);
-    if (idx !== -1) books[idx] = book;
-
     toast({
       title: "Book Borrowed",
       description:
@@ -230,7 +249,7 @@ export default function BookDetailsPage() {
         <div className="flex flex-row gap-8">
           <Card className="relative aspect-square w-1/2 overflow-hidden">
             <Image
-              src={book.coverUrl || "/placeholder.svg"}
+              src={book.image || "/placeholder.svg"}
               alt={book.title}
               fill
               className="object-cover"
@@ -251,35 +270,68 @@ export default function BookDetailsPage() {
               <div className="flex items-center gap-2">
                 <Star className="w-5 h-5 fill-accent text-accent" />
                 <span className="font-semibold">
-                  {book.averageRating.toFixed(1)}
+                  {book.rating.toFixed(1)}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  ({book.totalRatings} ratings)
+                  (star)
                 </span>
               </div>
               <div className="h-4 w-px bg-border" />
               <div className="text-sm">
-                <span className="font-medium">{book.availableCopies}</span>
+                <span className="font-medium">{book.copiesAvailable}</span>
                 <span className="text-muted-foreground">
                   {" "}
-                  of {book.totalCopies} available
+                  of 3 available
                 </span>
               </div>
               <div className="h-4 w-px bg-border" />
               <div className="text-sm">
-                <span className="text-muted-foreground">Price:</span>{" "}
-                <span className="font-semibold">₹{book.price}</span>
+                <span className="text-muted-foreground">Languages:</span>{" "}
+                <span className="font-semibold">{book.language}</span>
               </div>
             </div>
-            <div>
+            {/* <div>
               <div className="flex items-center gap-2 text-muted-foreground mb-2">
                 <BookOpen className="w-4 h-4" />
                 <span className="text-sm">Description</span>
               </div>
-              <p className="text-sm leading-relaxed">{book.description}</p>
-            </div>
+              <p className="text-sm leading-relaxed">{book.}</p>
+            </div> */}
 
             {/* Borrow controls moved below */}
+                 <div className="space-y-3">
+              <Label>Borrow as</Label>
+{/* 
+<p
+  style={{ color: "red" }}
+  className="text-sm mt-2 leading-relaxed"
+>
+  If you borrow as an <strong>individual</strong>, you can keep the book for a
+  maximum of <strong>30 days</strong>. <br />
+  If you borrow as a <strong>group member</strong>, you can keep it for up to
+  <strong> 180 days</strong>.
+</p> */}
+<div className="mt-3 p-3 rounded-lg border-l-4 border-green-500 bg-green-50">
+  <p className="text-sm text-gray-800 leading-relaxed">
+    If you borrow as an <span className="font-semibold text-red-600">individual</span>, 
+    you can keep the book for a maximum of <span className="font-semibold text-red-600">30 days</span>. <br />
+    If you borrow as a <span className="font-semibold text-red-600">group member</span>, 
+    you can keep it for up to <span className="font-semibold text-red-600">180 days</span>.
+  </p>
+</div>
+  <Button
+                onClick={handleBorrow}
+                className="w-full"
+                disabled={
+                  book.copiesAvailable <= 0 
+                }
+              >
+                {book.copiesAvailable <= 0
+                  ? "Out of Stock":"Borrow Book"
+                  }
+              </Button>
+  </div>
+              {/* </div>
             <div className="space-y-3">
               <Label>Borrow as</Label>
               <div className="grid sm:grid-cols-2 gap-3">
@@ -329,13 +381,13 @@ export default function BookDetailsPage() {
                 onClick={handleBorrow}
                 className="w-full"
                 disabled={
-                  book.availableCopies <= 0 ||
+                  book.copiesAvailable <= 0 ||
                   (borrowerType === "individual" && !!userActiveBorrow) ||
                   (borrowerType === "group" &&
                     (!selectedGroup || !groupIsActive || !!groupActiveBorrow))
                 }
               >
-                {book.availableCopies <= 0
+                {book.copiesAvailable <= 0
                   ? "Out of Stock"
                   : borrowerType === "individual"
                   ? userActiveBorrow
@@ -349,7 +401,7 @@ export default function BookDetailsPage() {
                   ? "Group Already Borrowed"
                   : `Borrow as ${selectedGroup?.name}`}
               </Button>
-            </div>
+            </div> */}
             <h3 className="font-semibold mb-3">Rate This Book</h3>
             <div className="flex items-center gap-2 mb-6">
               {[1, 2, 3, 4, 5].map((star) => (

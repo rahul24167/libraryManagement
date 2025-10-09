@@ -89,5 +89,15 @@ router.get("/getuser/:id", verifyToken, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch profile" });
   }
 });
+router.get("/getuser", verifyToken, async (req, res) => {
+  try {
 
+    if (!req.user) return res.status(404).json({ error: "User not found" });
+    const user = req.user
+    res.status(200).json(user);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch profile" });
+  }
+});
 module.exports = router;

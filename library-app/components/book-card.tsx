@@ -15,7 +15,7 @@ export function BookCard({ book, onClick }: BookCardProps) {
     <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer group" onClick={onClick}>
       <div className="relative aspect-[3/4] bg-muted">
         <Image
-          src={book.coverUrl || "/placeholder.svg"}
+          src={book.image || "/placeholder.svg"}
           alt={book.title}
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -27,11 +27,11 @@ export function BookCard({ book, onClick }: BookCardProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
             <Star className="w-4 h-4 fill-accent text-accent" />
-            <span className="text-sm font-medium">{book.averageRating.toFixed(1)}</span>
-            <span className="text-xs text-muted-foreground">({book.totalRatings})</span>
+            <span className="text-sm font-medium">{book.rating.toFixed(1)}</span>
+            <span className="text-xs text-muted-foreground">5</span>
           </div>
           <div className="text-xs text-muted-foreground">
-            {book.availableCopies}/{book.totalCopies} available
+            {book.copiesAvailable} available
           </div>
         </div>
       </CardContent>
