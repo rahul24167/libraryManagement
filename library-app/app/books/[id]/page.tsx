@@ -165,81 +165,119 @@ export default function BookDetailsPage() {
       description: "Your comment has been added.",
     });
   };
+// Inside your component
+const handleBorrow = async () => {
+  console.log("In handle borrow function");
 
-  const handleBorrow = () => {
-    if (!user) return;
 
-    if (book.copiesAvailable <= 0) {
-      toast({
-        title: "Not Available",
-        description: "This book is currently out of stock.",
-        variant: "destructive",
-      });
+  try {
+    const response = await fetch("http://localhost:5000/api/assignUserBook", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("authToken")}`,
+      },
+      body: JSON.stringify({
+        bookId: id,
+        userId: localStorage.getItem("userId"), // from context or localStorage
+      }),
+    });
+    console.log(response);
+   const data = await response.json(); // parse JSON
+
+    if (!response.ok) {
+      // show the error from backend
+      alert(data.error || "Something went wrong");
       return;
     }
 
-    if (borrowerType === "individual") {
-      if (userActiveBorrow) {
-        toast({
-          title: "Already Borrowed",
-          description: "You can only borrow one book at a time.",
-          variant: "destructive",
-        });
-        return;
-      }
-      borrowRecords.push({
-        id: `borrow-${Date.now()}`,
-        bookId: book.id,
-        borrowerType: "individual",
-        borrowerId: user.id,
-        borrowDate: new Date(),
-        dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        status: "active",
-      });
-    } else {
-      if (!selectedGroup) {
-        toast({
-          title: "Select Group",
-          description: "Choose a group to borrow as.",
-          variant: "destructive",
-        });
-        return;
-      }
-      if (!groupIsActive) {
-        toast({
-          title: "Group Inactive",
-          description: "Group must have at least 3 members to borrow.",
-          variant: "destructive",
-        });
-        return;
-      }
-      if (groupActiveBorrow) {
-        toast({
-          title: "Group Already Borrowed",
-          description: "This group already has an active borrow.",
-          variant: "destructive",
-        });
-        return;
-      }
-      borrowRecords.push({
-        id: `borrow-${Date.now()}`,
-        bookId: book.id,
-        borrowerType: "group",
-        borrowerId: selectedGroup.id,
-        borrowDate: new Date(),
-        dueDate: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000),
-        status: "active",
-      });
-    }
+// success
+    alert(`Book borrowed successfully: ${book.title}`);
+    window.location.reload(); // refresh page to show updated copies/status
+  } catch (err) {
+    console.error(err);
     toast({
-      title: "Book Borrowed",
-      description:
-        borrowerType === "individual"
-          ? `You borrowed "${book.title}".`
-          : `Group "${selectedGroup?.name}" borrowed "${book.title}".`,
+      title: "Error",
+      description: "Something went wrong.",
+      variant: "destructive",
     });
-    router.push("/returns");
-  };
+  }
+};
+
+  // const handleBorrow = () => {
+  //   if (!user) return;
+
+  //   if (book.copiesAvailable <= 0) {
+  //     toast({
+  //       title: "Not Available",
+  //       description: "This book is currently out of stock.",
+  //       variant: "destructive",
+  //     });
+  //     return;
+  //   }
+
+  //   if (borrowerType === "individual") {
+  //     if (userActiveBorrow) {
+  //       toast({
+  //         title: "Already Borrowed",
+  //         description: "You can only borrow one book at a time.",
+  //         variant: "destructive",
+  //       });
+  //       return;
+  //     }
+  //     borrowRecords.push({
+  //       id: `borrow-${Date.now()}`,
+  //       bookId: book.id,
+  //       borrowerType: "individual",
+  //       borrowerId: user.id,
+  //       borrowDate: new Date(),
+  //       dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+  //       status: "active",
+  //     });
+  //   } else {
+  //     if (!selectedGroup) {
+  //       toast({
+  //         title: "Select Group",
+  //         description: "Choose a group to borrow as.",
+  //         variant: "destructive",
+  //       });
+  //       return;
+  //     }
+  //     if (!groupIsActive) {
+  //       toast({
+  //         title: "Group Inactive",
+  //         description: "Group must have at least 3 members to borrow.",
+  //         variant: "destructive",
+  //       });
+  //       return;
+  //     }
+  //     if (groupActiveBorrow) {
+  //       toast({
+  //         title: "Group Already Borrowed",
+  //         description: "This group already has an active borrow.",
+  //         variant: "destructive",
+  //       });
+  //       return;
+  //     }
+  //     borrowRecords.push({
+  //       id: `borrow-${Date.now()}`,
+  //       bookId: book.id,
+  //       borrowerType: "group",
+  //       borrowerId: selectedGroup.id,
+  //       borrowDate: new Date(),
+  //       dueDate: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000),
+  //       status: "active",
+  //     });
+  //   }
+  //   toast({
+  //     title: "Book Borrowed",
+  //     description:
+  //       borrowerType === "individual"
+  //         ? `You borrowed "${book.title}".`
+  //         : `Group "${selectedGroup?.name}" borrowed "${book.title}".`,
+  //   });
+  //   router.push("/returns");
+  // };
 
   return (
     <>
@@ -273,7 +311,7 @@ export default function BookDetailsPage() {
                   {book.rating.toFixed(1)}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  (star)
+                 ⭐
                 </span>
               </div>
               <div className="h-4 w-px bg-border" />
@@ -319,17 +357,13 @@ export default function BookDetailsPage() {
     you can keep it for up to <span className="font-semibold text-red-600">180 days</span>.
   </p>
 </div>
-  <Button
-                onClick={handleBorrow}
-                className="w-full"
-                disabled={
-                  book.copiesAvailable <= 0 
-                }
-              >
-                {book.copiesAvailable <= 0
-                  ? "Out of Stock":"Borrow Book"
-                  }
-              </Button>
+<Button
+  onClick={handleBorrow}
+  className="w-full cursor-pointer pointer-events-auto"
+  disabled={book.copiesAvailable <= 0}
+>
+  {book.copiesAvailable <= 0 ? "Out of Stock" : "Borrow Book"}
+</Button>
   </div>
               {/* </div>
             <div className="space-y-3">

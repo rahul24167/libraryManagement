@@ -54,10 +54,22 @@ router.post("/createBook", verifyToken, upload.single("image"), async (req, res)
   }
 });
 
+
+
 // Get all books
-router.get("/getUserAssignedBooks", verifyToken,async (req, res) => {
+router.get("/getBooks", verifyToken,async (req, res) => {
   try {
-    const books = await UserBook.findOne({userId:req.body.id});
+    const books = await Book.findAll();
+    res.status(200).json(books);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to fetch books" });
+  }
+});
+
+router.get("/getUserAssignedBooks/:id", verifyToken,async (req, res) => {
+  try {
+    const books = await UserBook.findOne({userId:req.params.id});
     const bookDetails=await Book.findOne({id:books.bookId});
     res.status(200).json(bookDetails)
   } catch (err) {
@@ -90,15 +102,19 @@ router.get("/getBook/:id", verifyToken,async (req, res) => {
 router.post("/assignUserBook", verifyToken,async (req, res) => {
   try {
     const {userId, bookId}=req.body;
+    const record = await UserBook.findOne({ where: { userId} });
+    if (record) return res.status(404).json({ error: "Book has been already borrowed by User" });
+
     const userDetails = await User.findOne({ where: { id: userId } });
     const isIndividual = userDetails.groupId == null;
     const books = await UserBook.create({
     userId,
     bookId,
     isIndividual
-    }
-  
-    );
+    });
+    const book =await Book.findOne({ where: { id: bookId } });
+    book.copiesAvailable=book.copiesAvailable-1;
+    await book.save();
     res.status(200).json(books);
   } catch (err) {
     console.error(err);
