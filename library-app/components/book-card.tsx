@@ -27,7 +27,7 @@ export function BookCard({ book, onClick }: BookCardProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
             <Star className="w-4 h-4 fill-accent text-accent" />
-            <span className="text-sm font-medium">{book.rating.toFixed(1)}</span>
+            <span className="text-sm font-medium">{book.rating}</span>
             <span className="text-xs text-muted-foreground">5</span>
           </div>
           <div className="text-xs text-muted-foreground">

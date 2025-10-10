@@ -52,7 +52,7 @@ const signUp = async (name:string, age:number, email: string, password: string) 
         };
         setUser(nextUser);
       } else {
-        alert("Invalid credentials");
+        alert("Please Login Again");
       }
     } catch (error) {
       alert("Something went wrong, please try again.");

@@ -110,16 +110,18 @@ export default function LoginPage() {
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Jane Doe"
+                            required
                           />
                         </div>
                          <div className="space-y-2">
-                          <Label htmlFor="signup-name">Name</Label>
+                          <Label htmlFor="signup-name">Age</Label>
                           <Input
                             id="signup-name"
                             type="number"
                             value={age}
-                            onChange={(e) => setAge(Number(e.target.value))}
+                            onChange={(e) => setAge(e.target.value)}
                             placeholder="18"
+                            required
                           />
                         </div>
                         <div className="space-y-2">
@@ -130,6 +132,7 @@ export default function LoginPage() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="jane@example.com"
+                            required
                           />
                         </div>
                         <div className="space-y-2">
@@ -140,6 +143,7 @@ export default function LoginPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Jane Doe"
+                            required
                           />
                         </div>
                         <Button type="submit" className="w-full">

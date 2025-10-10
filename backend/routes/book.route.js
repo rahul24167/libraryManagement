@@ -69,9 +69,48 @@ router.get("/getBooks", verifyToken,async (req, res) => {
 
 router.get("/getUserAssignedBooks/:id", verifyToken,async (req, res) => {
   try {
-    const books = await UserBook.findOne({userId:req.params.id});
-    const bookDetails=await Book.findOne({id:books.bookId});
-    res.status(200).json(bookDetails)
+      const userBookRecord = await UserBook.findOne({
+    where: {userId:req.params.id},
+  });
+
+  // if (!userBookRecord) {
+  //   return res.status(404).json({ message: "No borrowed books found for this user." });
+  // }
+
+  // Step 2: Find the active (not returned) record for this user and book
+  const activeUserBook = await UserBook.findOne({
+    where: {
+      userId:req.params.id,
+      bookId: userBookRecord.bookId,
+      returned: false, // or isReturned: false, based on your column name
+    },
+  });
+
+  let bookDetails = null;
+
+  // Step 3: If such record exists, fetch corresponding book details
+  if (activeUserBook) {
+    bookDetails = await Book.findOne({
+      where: { id: activeUserBook.bookId },
+    });
+  }
+
+  // Step 4: Return the book details or null if not found
+  return res.status(200).json(bookDetails);
+  //   const books = await UserBook.findOne({userId:req.params.id});
+  //     const userBook = await UserBook.findOne({
+  //     where: {
+  //       userId: req.params.id,
+  //       bookId: books.bookId,
+  //       return: false, 
+  //     },
+  //   });
+  //   let bookDetails=null;
+  //   if(userBook){
+  //  bookDetails=await Book.findOne({id:books.bookId});
+  //   }
+
+    // res.status(200).json(bookDetails)
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to fetch books" });
@@ -102,7 +141,7 @@ router.get("/getBook/:id", verifyToken,async (req, res) => {
 router.post("/assignUserBook", verifyToken,async (req, res) => {
   try {
     const {userId, bookId}=req.body;
-    const record = await UserBook.findOne({ where: { userId} });
+    const record = await UserBook.findOne({ where: { userId,returned:false} });
     if (record) return res.status(404).json({ error: "Book has been already borrowed by User" });
 
     const userDetails = await User.findOne({ where: { id: userId } });
@@ -110,7 +149,8 @@ router.post("/assignUserBook", verifyToken,async (req, res) => {
     const books = await UserBook.create({
     userId,
     bookId,
-    isIndividual
+    isIndividual,
+    returned:FALSE
     });
     const book =await Book.findOne({ where: { id: bookId } });
     book.copiesAvailable=book.copiesAvailable-1;
@@ -127,13 +167,11 @@ router.get("/getUserBook/:userId", verifyToken, async (req, res) => {
   try {
     const { userId } = req.params;
 
-     const record = await UserBook.findOne({ where: { userId} });
-     if (record) return res.status(404).json({ error: "Book has been already borrowed by User" });
-
     const userBooks = await UserBook.findAll({
       where: { userId, returned: false },
       include: [{ model: Book, attributes: ["title"] }],
     });
+    console.log(userBooks);
 
     const today = new Date();
     const penaltyRate = 10; // ₹10/day
@@ -153,6 +191,7 @@ router.get("/getUserBook/:userId", verifyToken, async (req, res) => {
         dueDate: ub.dueDate,
         returned: ub.returned,
         penalty,
+        createdAt:ub.createdAt
       };
     });
 
@@ -166,14 +205,16 @@ router.get("/getUserBook/:userId", verifyToken, async (req, res) => {
 
 router.post("/returnBook", verifyToken, async (req, res) => {
   try {
-    const { userId,BookId } = req.body;
+    const { userId,bookId } = req.body;
 
-    const userBook = await UserBook.findOne({userId,BookId});
+    const userBook = await UserBook.findOne({userId,bookId});
     if (!userBook) return res.status(404).json({ error: "Record not found" });
-
-    if (userBook.returned) {
-      return res.status(400).json({ error: "Book already returned" });
-    }
+    if (!userBook) return res.status(404).json({ error: "Record not found" });
+    console.log(userBook);
+    console.log(userBook.returned)
+    // if (userBook.returned) {
+    //   return res.status(400).json({ error: "Book already returned" });
+    // }
 
    const user = await User.findByPk(userBook.userId);
     const book = await Book.findByPk(userBook.bookId);
@@ -196,9 +237,11 @@ router.post("/returnBook", verifyToken, async (req, res) => {
 
     // Mark as returned and add penalty
     await userBook.update({ returned: true, penalty });
+    userBook.save();
 
     // Increase available copies
-    await book.update({ copiesAvailable: book.copiesAvailable + 1 });   
+    await book.update({ copiesAvailable: book.copiesAvailable + 1 });
+    book.save();   
     
     res.status(200).json({
       message: "Book returned successfully",
