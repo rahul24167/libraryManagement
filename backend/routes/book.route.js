@@ -237,7 +237,7 @@ router.post("/returnBook", verifyToken, async (req, res) => {
 
     // Mark as returned and add penalty
     await userBook.update({ returned: true, penalty });
-    userBook.save();
+    await userBook.destroy();
 
     // Increase available copies
     await book.update({ copiesAvailable: book.copiesAvailable + 1 });
