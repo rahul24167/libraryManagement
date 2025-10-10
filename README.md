@@ -83,8 +83,9 @@ This project allows users to register, log in, borrow or return books, form grou
 
 ## 🛠️ Setup Instructions  
 
-### 1. Clone the Repository  
+
 ```bash
+1.Clone the Repository
 git clone https://github.com/rahul24167/libraryManagement.git
 
 2. Frontend Setup
