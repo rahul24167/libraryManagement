@@ -17,7 +17,7 @@ This project allows users to register, log in, borrow or return books, form grou
 
 ---
 
-## ⚙️ Features  
+## Features  
 
 ### 👤 User Authentication  
 - Register and log in securely using **JWT authentication**.  
@@ -41,10 +41,10 @@ This project allows users to register, log in, borrow or return books, form grou
 
 | Condition | Fine |
 |------------|------|
-| 📕 Missing Book (not returned / returned after due date) | **200% of book price** |
-| 🕒 Late Return | **₹50 per day after the deadline** |
-| 🔧 Small Damage | **10% of book price** |
-| 💔 Large Damage | **50% of book price** |
+|  Missing Book (not returned / returned after due date) | **200% of book price** |
+|  Late Return | **₹50 per day after the deadline** |
+|  Small Damage | **10% of book price** |
+|  Large Damage | **50% of book price** |
 
 ---
 
@@ -85,5 +85,17 @@ This project allows users to register, log in, borrow or return books, form grou
 
 ### 1. Clone the Repository  
 ```bash
-git clone https://github.com/your-username/book-management-system.git
-cd book-management-system
+git clone https://github.com/rahul24167/libraryManagement.git
+
+2. Frontend Setup
+cd library-app
+npm i -f
+npm run dev
+
+3. Backend :
+cd backend
+npm i -f
+nodemon app.js / node app.js
+
+
+
